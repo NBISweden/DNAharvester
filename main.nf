@@ -231,6 +231,7 @@ workflow {
             workflow_name,
             FASTQ_PROCESSING.out.fastp_json,
             RAW_BAM_QC.out.flagstat,
+            params.competitive_reference ? COMPETITIVE_MAPPING.out.raw_flagstat : RAW_BAM_QC.out.flagstat,
             params.readlength == "auto" ? PROCESSED_BAM_QC.out.rm_short_reads_bam_flagstat : PROCESSED_BAM_QC.out.mq_filtered_bam_flagstat,
             PROCESSED_BAM_QC.out.dedup_lib_flagstat,
             BAM_PROCESSING.out.dedup_lib,

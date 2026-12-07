@@ -21,6 +21,7 @@ include { BEDTOOLS_SUBTRACT         as CM_BEDTOOLS_SUBTRACT_TARGET      } from '
 include { SAMTOOLS_VIEW_REGIONS     as CM_SAMTOOLS_VIEW_DECOY           } from '../../../modules/local/samtools/samtools_view_regions.nf'
 include { SAMTOOLS_INDEX            as CM_SAMTOOLS_INDEX_DECOY          } from '../../../modules/nf-core/samtools/index/main'
 include { SAMTOOLS_FLAGSTAT         as CM_FLAGSTAT_DECOY                } from '../../../modules/local/samtools/samtools_flagstat.nf'
+include { SAMTOOLS_FLAGSTAT         as CM_FLAGSTAT_RAW                  } from '../../../modules/local/samtools/samtools_flagstat.nf'
 include { MULTIQC                   as CM_MULTIQC_DECOY                 } from '../../../modules/nf-core/multiqc/main'
 include { SAMTOOLS_VIEW_REGIONS     as CM_SAMTOOLS_VIEW_TARGET          } from '../../../modules/local/samtools/samtools_view_regions.nf'
 include { SAMTOOLS_INDEX            as CM_SAMTOOLS_INDEX_TARGET         } from '../../../modules/nf-core/samtools/index/main'
@@ -177,6 +178,10 @@ workflow COMPETITIVE_MAPPING {
     // Split the BAM file into target genome and decoy genome
     ch_concatenated_bam_index        = ch_raw_bam_for_processing.join( CM_SAMTOOLS_INDEX_RAW.out.bai )
 
+    // Flagstat of the full competitive BAM (target + decoy + unmapped reads).
+    CM_FLAGSTAT_RAW ( ch_concatenated_bam_index )
+    ch_versions                      = ch_versions.mix(CM_FLAGSTAT_RAW.out.versions)
+
     // Generate *.fai index for the concatenated reference
     CM_SAMTOOLS_FAIDX ( competitive_reference )
     ch_versions                      = ch_versions.mix(CM_SAMTOOLS_FAIDX.out.versions)
@@ -237,6 +242,7 @@ workflow COMPETITIVE_MAPPING {
     decoy_bam                        = CM_SAMTOOLS_VIEW_DECOY.out.bam              // channel: [ val(meta), [ bam ] ]
     decoy_bai                        = CM_SAMTOOLS_INDEX_DECOY.out.bai             // channel: [ val(meta), [ bai ] ]
     decoy_flagstat                   = CM_FLAGSTAT_DECOY.out.flagstat              // channel: [ val(meta), [ flagstat ] ]
+    raw_flagstat                     = CM_FLAGSTAT_RAW.out.flagstat                // channel: [ val(meta), [ flagstat ] ]
     target_bam                       = CM_SAMTOOLS_VIEW_TARGET.out.bam             // channel: [ val(meta), [ bam ] ]
     target_bai                       = CM_SAMTOOLS_INDEX_TARGET.out.bai            // channel: [ val(meta), [ bai ] ]
     versions                         = ch_versions                                 // channel: [ versions.yml ]

@@ -12,6 +12,7 @@ process MAPPING_METRICS_LIB {
     tuple val(meta),
     path(fastp_json),
     path(raw_bam_flagstat),
+    path(processed_flagstat, stageAs: 'processed_flagstat/*'),
     path(filtered_bam_flagstat),
     path(dedup_lib_flagstat),
     path(dedup_lib),
@@ -35,7 +36,7 @@ process MAPPING_METRICS_LIB {
     ## collect stats
     id="${prefix}"
     raw_reads_pairs=\$(cat ${fastp_json} | jq '.read1_before_filtering.total_reads' | awk '{sum += \$1} END {print sum}')
-    processed_reads=\$(awk '\$NF=="primary"{sum+=\$1} END{print sum+0}' ${raw_bam_flagstat})
+    processed_reads=\$(awk '\$NF=="primary"{sum+=\$1} END{print sum+0}' ${processed_flagstat})
     reference=\$(basename ${reference})
     mapping_tool="${mapping_tool}"
     mapped_reads=\$(cat ${raw_bam_flagstat} | grep "primary mapped (" | awk '{sum += \$1} END {print sum}')
