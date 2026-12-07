@@ -24,12 +24,11 @@ process SAMTOOLS_VIEW_SUBSAMPLE {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     total=\$(samtools view -F 4 -q 1 -c $bam) # total number of reads (excluding unmapped and duplicated multi-aligned reads)
-    frac=\$(awk -v s=$subsample -v t=\$total "BEGIN {print s/t}") # fraction of reads to keep
 
     ## skip subsampling if the total number of reads is less or equal to subsample number
     if (( \$total <= $subsample )); then
         samtools view \\
-        --threads \\${task.cpus} \\
+        --threads ${task.cpus} \\
         -bh $args -F 4 -q 1 \\
         -o ${prefix}.approx_\${total}_reads.bam \\
         $bam
