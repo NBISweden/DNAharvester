@@ -33,7 +33,7 @@ process SAMTOOLS_DEPTH_MEAN {
         $bam
 
     awk \\
-        '{sum+=\$3} END { print sum/NR }' \\
+        '{sum+=\$3} END { print (NR > 0 ? sum/NR : 0) }' \\
         ${prefix}.tsv | \\
         awk \\
         '{ printf "%.6f", \$1 }' \\
